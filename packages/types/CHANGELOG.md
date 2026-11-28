@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-11-28
+
 ### Added
 
 - Add typed [profile, member, decoration, preview and local storage APIs](../../apps/docs/content/docs/development/plugin-api.mdx), manifest feature requirements and shared UI component declarations.
