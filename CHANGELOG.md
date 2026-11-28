@@ -4,6 +4,10 @@ Version headings follow the Yapmod client releases. SDK package versions are ide
 
 ## [Unreleased]
 
+### Added
+
+- Plugins can contribute profile and role actions, member annotations, local avatar decorations, link previews and prompt policies. Shared controls, local image libraries and scoped records are documented in the [plugin API](apps/docs/content/docs/development/plugin-api.mdx).
+
 ## [1.5.0] — 2026-11-24
 
 ### Added

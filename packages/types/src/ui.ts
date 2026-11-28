@@ -181,3 +181,77 @@ export type IconButtonProps = JSX.IntrinsicElements['button'] & {
   active?: boolean;
   variant?: 'default' | 'danger';
 };
+
+export interface SwitchRowProps {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange(value: boolean): void;
+}
+export interface FormFieldProps {
+  label: string;
+  hint?: string;
+  error?: string;
+  control(attributes: {
+    id: string;
+    'aria-describedby'?: string;
+    'aria-invalid': boolean;
+  }): JSX.Element;
+}
+export interface ItemRowProps {
+  title: string;
+  description?: string;
+  leading?: JSX.Element;
+  actions?: JSX.Element;
+}
+export interface ColorSwatchProps {
+  value: string;
+  label?: string;
+}
+export interface CopyButtonProps {
+  value: string;
+  label: string;
+}
+export interface DisclosureProps {
+  summary: string;
+  children: JSX.Element;
+}
+export interface ArtworkPreviewProps {
+  src: string;
+  srcset?: string;
+  label: string;
+}
+export interface SelectionGridProps {
+  label: string;
+  value: string;
+  items: readonly { id: string; label: string; artwork?: string }[];
+  onChange(id: string): void;
+}
+export interface ImageUploadFieldProps {
+  label: string;
+  accept: string;
+  disabled?: boolean;
+  onFile(file: File): Promise<void>;
+  onError(error: unknown): void;
+}
+export interface TooltipProps {
+  text: string;
+  children: JSX.Element;
+}
+export interface LocalBadgeChipProps {
+  label: string;
+  description?: string;
+  color: string;
+  emoji: string;
+  image?: string;
+}
+export interface LinkPreviewCardProps {
+  href: string;
+  site: string;
+  title: string;
+  description?: string;
+  image?: string;
+  accent?: string;
+  snapshot?: boolean;
+}

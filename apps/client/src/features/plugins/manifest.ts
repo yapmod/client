@@ -1,6 +1,25 @@
+import type { PluginCapability } from '@yapmod/types';
 import { safeHttpUrl } from '../../lib/url';
 import type { PluginManifest } from './types';
 
+export const capabilities: readonly PluginCapability[] = Object.freeze([
+  'assets',
+  'decorations',
+  'linkPreviews',
+  'members',
+  'profiles',
+  'prompts',
+  'roleMenus',
+  'scopedRecords',
+  'sharedControls',
+]);
+export function checkCapabilities(manifest: PluginManifest) {
+  const missing = manifest.requiredCapabilities?.filter(
+    (name) => !capabilities.some((value) => value === name),
+  );
+  if (missing?.length)
+    throw new Error('Update Yapmod to use this plugin. Missing features: ' + missing.join(', '));
+}
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -20,7 +39,14 @@ export function normalizeManifest(
 ): PluginManifest {
   const record = isRecord(value) ? value : {};
 
+  const required = record.requiredCapabilities ?? fallback.requiredCapabilities;
+  if (
+    required !== undefined &&
+    (!Array.isArray(required) || !required.every((name) => typeof name === 'string' && name.trim()))
+  )
+    throw new Error('Invalid plugin capability list.');
   return {
+    ...(required !== undefined && { requiredCapabilities: [...new Set(required as string[])] }),
     name: readString(record.name)?.trim() || fallback.name?.trim() || 'Unnamed Plugin',
     author: readString(record.author)?.trim() || fallback.author?.trim() || 'Unknown Author',
     description:

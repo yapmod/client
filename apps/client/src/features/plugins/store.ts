@@ -75,7 +75,12 @@ function loadState(): PluginState {
   const ids = new Set<string>();
 
   for (const value of parsed.plugins) {
-    const plugin = readStoredPlugin(value);
+    let plugin: StoredPlugin | null;
+    try {
+      plugin = readStoredPlugin(value);
+    } catch {
+      continue;
+    }
     if (!plugin || ids.has(plugin.id)) continue;
     ids.add(plugin.id);
     plugins.push(plugin);

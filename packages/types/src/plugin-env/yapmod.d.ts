@@ -32,6 +32,30 @@ declare const yapmod: import('../plugin').YapmodPluginApi;
  * names with a top-level `import`.
  */
 declare module '@yapmod/ui' {
+  export type SwitchRowProps = import('../ui').SwitchRowProps;
+  export const SwitchRow: import('solid-js').Component<SwitchRowProps>;
+  export type FormFieldProps = import('../ui').FormFieldProps;
+  export const FormField: import('solid-js').Component<FormFieldProps>;
+  export type ItemRowProps = import('../ui').ItemRowProps;
+  export const ItemRow: import('solid-js').Component<ItemRowProps>;
+  export type ColorSwatchProps = import('../ui').ColorSwatchProps;
+  export const ColorSwatch: import('solid-js').Component<ColorSwatchProps>;
+  export type CopyButtonProps = import('../ui').CopyButtonProps;
+  export const CopyButton: import('solid-js').Component<CopyButtonProps>;
+  export type DisclosureProps = import('../ui').DisclosureProps;
+  export const Disclosure: import('solid-js').Component<DisclosureProps>;
+  export type ArtworkPreviewProps = import('../ui').ArtworkPreviewProps;
+  export const ArtworkPreview: import('solid-js').Component<ArtworkPreviewProps>;
+  export type SelectionGridProps = import('../ui').SelectionGridProps;
+  export const SelectionGrid: import('solid-js').Component<SelectionGridProps>;
+  export type ImageUploadFieldProps = import('../ui').ImageUploadFieldProps;
+  export const ImageUploadField: import('solid-js').Component<ImageUploadFieldProps>;
+  export type TooltipProps = import('../ui').TooltipProps;
+  export const Tooltip: import('solid-js').Component<TooltipProps>;
+  export type LocalBadgeChipProps = import('../ui').LocalBadgeChipProps;
+  export const LocalBadgeChip: import('solid-js').Component<LocalBadgeChipProps>;
+  export type LinkPreviewCardProps = import('../ui').LinkPreviewCardProps;
+  export const LinkPreviewCard: import('solid-js').Component<LinkPreviewCardProps>;
   export type TabsProps<Value extends string = string> = import('../ui').TabsProps<Value>;
   export type BadgeProps = import('../ui').BadgeProps;
   export type IconButtonProps = import('../ui').IconButtonProps;

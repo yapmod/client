@@ -58,6 +58,7 @@ export interface ReactivePluginStorage {
   storage: Record<string, unknown>;
   /** Writes the plugin's current data object to `localStorage`. */
   persist(): void;
+  commit(key: string, value: unknown): void;
 }
 
 /**
@@ -109,7 +110,7 @@ export function createPluginStorage(id: string): ReactivePluginStorage {
         Reflect.deleteProperty(next, property);
         return next;
       });
-      memos.delete(property);
+      memos.get(property)?.[1](undefined);
       persist();
       return true;
     },
@@ -129,5 +130,17 @@ export function createPluginStorage(id: string): ReactivePluginStorage {
     },
   });
 
-  return { storage, persist };
+  // New versioned APIs publish their reactive value only after persistence succeeds.
+  function commit(key: string, value: unknown) {
+    const next = { ...state(), [key]: value };
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data: unknown = raw === null ? {} : JSON.parse(raw);
+    if (!isRecord(data) || Array.isArray(data)) throw new Error('Invalid plugin storage.');
+    const stored = data[id];
+    data[id] = { ...(isRecord(stored) ? stored : {}), [key]: value };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    setState(next);
+    memos.get(key)?.[1](() => value);
+  }
+  return { storage, persist, commit };
 }

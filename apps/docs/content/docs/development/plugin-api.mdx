@@ -410,3 +410,54 @@ for optional fields, attachment metadata, lifetime behavior and an asynchronous 
 Use `yapmod.context.getCurrent()` / `subscribe()` for detached current channel, server, and
 local-user identities, and `yapmod.navigation` for native navigation. See
 [App Context and Navigation](/docs/development/app-context) for availability semantics and examples.
+
+## Profile, member and role contributions
+
+Use `yapmod.profiles.registerAction` to add an action to the full profile, member popover or editor preview. The context includes the displayed artwork, roles, verified viewer and subject IDs when available, and an optional native decoration-picker action. Canvas and gradient banners can supply a renderable preview. A self-only badge contribution uses `profiles.registerLocalBadges` and a reactive array of labeled emoji or raster badges.
+
+```tsx
+yapmod.contextMenus.registerAction('role', {
+  id: 'permissions',
+  label: 'View permissions',
+  onSelect(role) {
+    yapmod.ui.openModal({
+      owner: role,
+      returnFocus: role.restoreFocus,
+      title: role.name,
+      content: () =>
+        role.permissions.filter((entry) => entry.granted).map((entry) => <p>{entry.label}</p>),
+    });
+  },
+});
+```
+
+Role grants describe the selected role, including its legacy flags. Channel overrides and additional roles affect a member's effective permissions. The client captures the role record when the action is selected.
+
+`members.registerAnnotation({ id, render })` attaches Solid content to the current virtualized member row. `members.registerAction({ id, label, onSelect })` opens a server-member action with verified account, server and member IDs. Its signal expires on account or server changes. Pass that context to a modal's `owner` to close stale editors automatically.
+
+```ts
+const aliases = yapmod.records.open(member, {
+  name: 'aliases',
+  version: 1,
+  decode: (value) => (typeof value === 'string' ? value : ''),
+});
+aliases.update(member.userId, () => 'My label');
+```
+
+Scopes may carry an account and an optional server. A keyed update reads the latest value in the running plugin. A decoder validates individual entries. A migration converts older versions. An optional `legacyKey` imports an existing plugin storage record when the new index is first written.
+
+## Decorations and local artwork
+
+`appearance.registerDecorationSource` takes an ID, label, reactive items, account-specific applied selection and callbacks to import, apply and remove an item. The client owns the native picker tab, preview and avatar layer. Selection previews an item in the picker. Apply commits it to the current account. Passing a null selection restores the native decoration.
+
+`assets.importImage(file, options)` validates PNG, JPEG or WebP input and generates a bounded PNG or WebP thumbnail. Set accepted input types, output format, maximum edge and maximum encoded data-URL length. The decoder rejects input larger than 16 MiB or 16 megapixels. Use `assets.openLibrary({ key, imageField, validate })` for an editable collection. Its reactive `items()` hydrates local asset references. Await `update(current => next)` to save an edit. Legacy inline images migrate on the next successful write. The lower-level `save`, `read` and `remove` methods operate on plugin-owned IDs.
+
+## Link previews and prompt policies
+
+Register a provider with `messages.registerLinkPreview({ id, match, describe, enrich })`. The synchronous descriptor supplies a title and site name. Enrichment receives a URL and an abort signal only when its card becomes visible. `embeds.getPreview(lookupUrl, { signal })` reads native metadata and deduplicates lookups per plugin. The card retains the original destination. Revealing a spoiler can enable a card. Native previews and dismissals take precedence. If enrichment offers third-party snapshots, declare `externalSnapshots` with the provider label and a reactive opt-in check. The plugin must also check consent before contacting an external service.
+
+`prompts.registerPolicy(() => kinds)` accepts a reactive list of interruption groups. Supported kinds are `install`, `push`, `offers`, `return`, `tips`, `onboarding` and `shards`. The client knows which prompts have a native dismissal and which contain an inline notice that can be hidden independently.
+
+## Compatibility
+
+List required feature names in the plugin manifest's `requiredCapabilities`. The installer rejects unsupported updates before replacing a working plugin. At runtime `yapmod.capabilities` lists implemented features. A supported host surface can still be unavailable at the current location. Registrations return disposers and are released when a plugin stops.

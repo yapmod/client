@@ -14,7 +14,26 @@ interface ModalShellProps {
 }
 
 function ModalShell(props: ModalShellProps): JSX.Element {
+  let dialog: HTMLDivElement | undefined;
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Tab' && dialog) {
+      const items = [
+        ...dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
+        ),
+      ].filter((el) => !el.closest('[hidden]') && el.getClientRects().length);
+      const first = items[0],
+        last = items[items.length - 1];
+      if (
+        first &&
+        last &&
+        (event.shiftKey ? document.activeElement === first : document.activeElement === last)
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+      return;
+    }
     if (event.key !== 'Escape') return;
 
     event.preventDefault();
@@ -34,6 +53,9 @@ function ModalShell(props: ModalShellProps): JSX.Element {
     >
       <div
         classList={{ modal: true, wide: props.wide, 'has-x': true }}
+        ref={(element) => {
+          dialog = element;
+        }}
         role="dialog"
         aria-modal="true"
         aria-label={props.title}
@@ -60,6 +82,8 @@ function ModalShell(props: ModalShellProps): JSX.Element {
 }
 
 interface OpenModalOptions {
+  owner?: { readonly signal: AbortSignal };
+  returnFocus?: () => void;
   title: string;
   description?: string;
   wide?: boolean;
@@ -70,6 +94,7 @@ interface OpenModalOptions {
 
 /** Opens a modal with Yapin's own overlay and modal classes. */
 export function openModal(options: OpenModalOptions): () => void {
+  if (options.owner?.signal.aborted) return () => {};
   closeAllModals();
 
   const host = document.createElement('div');
@@ -84,7 +109,9 @@ export function openModal(options: OpenModalOptions): () => void {
     openModals.delete(close);
     dispose?.();
     host.remove();
+    options.owner?.signal.removeEventListener('abort', close);
     options.onClose?.();
+    options.returnFocus?.();
   };
 
   dispose = render(
@@ -103,6 +130,8 @@ export function openModal(options: OpenModalOptions): () => void {
   );
 
   openModals.add(close);
+  options.owner?.signal.addEventListener('abort', close, { once: true });
+  if (options.owner?.signal.aborted) close();
 
   queueMicrotask(() => {
     const target =

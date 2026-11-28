@@ -32,6 +32,18 @@ export type {
   PanelProps,
   SwitchProps,
   InputProps,
+  SwitchRowProps,
+  FormFieldProps,
+  ItemRowProps,
+  ColorSwatchProps,
+  CopyButtonProps,
+  DisclosureProps,
+  ArtworkPreviewProps,
+  SelectionGridProps,
+  ImageUploadFieldProps,
+  TooltipProps,
+  LocalBadgeChipProps,
+  LinkPreviewCardProps,
   SliderProps,
   TextareaProps,
   SelectOption,
@@ -48,3 +60,18 @@ export { createIconRegistry, isIconSource } from './registry';
 
 export { Badge } from './components/Badge';
 export { IconButton } from './components/IconButton';
+
+export {
+  SwitchRow,
+  FormField,
+  ItemRow,
+  ColorSwatch,
+  CopyButton,
+  Disclosure,
+  ArtworkPreview,
+  SelectionGrid,
+  ImageUploadField,
+  Tooltip,
+  LocalBadgeChip,
+  LinkPreviewCard,
+} from './components/PluginControls';
