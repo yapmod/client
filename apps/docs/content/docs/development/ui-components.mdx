@@ -491,3 +491,19 @@ is required. `active` adds accent color and `aria-pressed` for toggle buttons;
 `variant="danger"` adds the danger color. Native button props such as `disabled`
 and `onClick`, plus `class` and `classList`, are supported. It defaults to
 `type="button"` so it does not submit surrounding forms.
+
+## Plugin forms and previews
+
+Import these components from `@yapmod/ui`. They use the same Solid instance as the client.
+
+| Component                         | Use                                                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `SwitchRow`                       | Labeled boolean setting with an optional hint, controlled value and change callback.                  |
+| `FormField`                       | Connect a control to its label, hint and validation error through the attributes passed to `control`. |
+| `ImageUploadField`                | Accessible file selection, busy state and asynchronous import feedback.                               |
+| `ItemRow`                         | Leading artwork, a title and description, and independently accessible trailing actions.              |
+| `Tooltip`, `LocalBadgeChip`       | Focusable help and explicitly labeled personal badge artwork.                                         |
+| `ColorSwatch`, `CopyButton`       | Display a color and copy a value with accessible success or fallback feedback.                        |
+| `SelectionGrid`, `ArtworkPreview` | Controlled single selection using native radio navigation and bounded image previews.                 |
+| `LinkPreviewCard`                 | A single original-destination link with a site name, title, optional description and image.           |
+| `Disclosure`                      | Native expandable details with a supplied summary.                                                    |

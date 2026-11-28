@@ -694,3 +694,70 @@
 .yp-badge--mention {
   background: #faa61a;
 }
+
+.yp-item-row,
+.yp-selection-grid {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.yp-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.yp-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.yp-artwork-preview {
+  max-width: 100%;
+  max-height: 16rem;
+  object-fit: contain;
+}
+.yp-selection-grid img,
+.yp-local-chip img {
+  width: 2em;
+  height: 2em;
+  object-fit: contain;
+}
+.yp-tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+.yp-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+  padding: 0.4rem;
+  min-width: 8rem;
+  max-width: 16rem;
+  background: var(--bg-elev, #252630);
+  color: var(--text, #fff);
+  border-radius: 0.4rem;
+}
+.yp-link-preview {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.6rem;
+  max-width: 26rem;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--border, #777);
+  border-inline-start-width: 3px;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.yp-link-preview img {
+  max-width: 6rem;
+  max-height: 6rem;
+  object-fit: cover;
+}
+.yp-link-preview img.snapshot {
+  max-width: 100%;
+  max-height: 12rem;
+}

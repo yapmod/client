@@ -1,3 +1,9 @@
+import { openRecords } from './scoped-records';
+import { registerMemberAction } from './member-actions';
+import { createAssets } from './assets';
+import { registerDecorationSource } from './decoration-picker';
+import { registerAnnotation, registerProfileAction, registerBadges } from './profiles';
+import { createEmbedReader, registerLinkPreview } from './link-previews';
 import type {
   Client,
   MessageMenuAction,
@@ -23,6 +29,18 @@ import {
   SettingText,
   Section,
   Switch,
+  SwitchRow,
+  FormField,
+  ItemRow,
+  ColorSwatch,
+  CopyButton,
+  Disclosure,
+  ArtworkPreview,
+  SelectionGrid,
+  ImageUploadField,
+  Tooltip,
+  LocalBadgeChip,
+  LinkPreviewCard,
   Slider,
   Textarea,
   injectStyle,
@@ -36,10 +54,20 @@ import { registerComposerTool } from './tools';
 import { registerSettingsSection } from '../settings/install';
 import { registerComposerBlock, registerComposerStatus } from './composer';
 import { evaluatePluginSource } from './eval';
-import { isRecord, localPluginId, normalizeManifest, remotePluginId } from './manifest';
+import {
+  capabilities,
+  checkCapabilities,
+  isRecord,
+  localPluginId,
+  normalizeManifest,
+  remotePluginId,
+} from './manifest';
 import { observeElements } from './observe';
 import { fetchRemotePlugin } from './remote';
 import { PluginScope } from './scope';
+import { registerRoleAction } from './role-menu';
+import { registerPromptPolicy } from './prompts';
+import type { RoleMenuContext } from '@yapmod/types';
 import { createCalls } from './calls';
 import { createMessages } from './messages';
 import { createAppContext } from './context';
@@ -139,17 +167,50 @@ function createPluginApi(
   api: YapmodPluginApi;
   disposers: PluginScope;
 } {
-  const { storage, persist } = createPluginStorage(id);
+  const { storage, persist, commit } = createPluginStorage(id);
   const disposers = new PluginScope(loaded.has(id));
   const icons = createIconRegistry();
   disposers.onDispose(icons.dispose);
   const commandNames = new Set<string>();
 
+  const app = createAppContext(disposers);
+  const messages = createMessages(disposers);
+  const getEmbedPreview = createEmbedReader();
+  const lifetime = new AbortController();
+  disposers.onDispose(() => lifetime.abort());
   const api: YapmodPluginApi = {
     apiVersion: 1,
+    capabilities,
+    prompts: { registerPolicy: (kinds) => disposers.installUi(() => registerPromptPolicy(kinds)) },
     calls: createCalls(disposers),
-    messages: createMessages(disposers),
-    ...createAppContext(disposers),
+    embeds: {
+      getPreview: (url, { signal }) =>
+        getEmbedPreview(url, AbortSignal.any([signal, lifetime.signal])),
+    },
+    messages: {
+      ...messages,
+      registerLinkPreview: (provider) =>
+        disposers.installUi(() => registerLinkPreview(id, provider)),
+    },
+    ...app,
+    assets: createAssets(id, disposers, storage, commit),
+    appearance: {
+      registerDecorationSource: (source) =>
+        disposers.installUi(() => registerDecorationSource(id, app.context, messages, source)),
+    },
+    profiles: {
+      registerAction: (action) =>
+        disposers.installUi(() => registerProfileAction(app.context, action)),
+      registerLocalBadges: (badges) =>
+        disposers.installUi(() => registerBadges(app.context, badges)),
+    },
+    records: { open: (member, options) => openRecords(storage, member, options, commit) },
+    members: {
+      registerAction: (action) =>
+        disposers.installUi(() => registerMemberAction(id, app.context, action)),
+      registerAnnotation: (annotation) =>
+        disposers.installUi(() => registerAnnotation(app.context, annotation)),
+    },
     id,
     manifest: { ...manifest },
     storage,
@@ -185,6 +246,10 @@ function createPluginApi(
     },
     contextMenus: {
       registerAction(target, action) {
+        if (target === 'role')
+          return disposers.installUi(() =>
+            registerRoleAction(id, action as LocationAction<RoleMenuContext>),
+          );
         if (target === 'message')
           return disposers.installUi(() => registerMessageAction(id, action as MessageMenuAction));
         if (target === 'channel')
@@ -229,6 +294,18 @@ function createPluginApi(
       Icon,
       Switch,
       Input,
+      SwitchRow,
+      FormField,
+      ItemRow,
+      ColorSwatch,
+      CopyButton,
+      Disclosure,
+      ArtworkPreview,
+      SelectionGrid,
+      ImageUploadField,
+      Tooltip,
+      LocalBadgeChip,
+      LinkPreviewCard,
       Slider,
       Textarea,
       Select,
@@ -351,6 +428,7 @@ export function startPlugin(id: string): boolean {
 
   let module: Record<string, unknown>;
   try {
+    checkCapabilities(plugin.manifest);
     const result = evaluatePluginSource(plugin.js, api, `yapmod://${id}`);
     if (!isRecord(result)) throw new Error('Plugin code must return an object.');
     module = result;
@@ -404,6 +482,7 @@ export async function reloadPlugin(next: StoredPlugin): Promise<ReloadResult> {
 
   let module: Record<string, unknown>;
   try {
+    checkCapabilities(manifest);
     const result = evaluatePluginSource(source, api, `yapmod://${id}`);
     if (!isRecord(result)) throw new Error('Plugin code must return an object.');
     module = result;
@@ -459,6 +538,7 @@ export function startClientPlugin(id: string): boolean {
 
   let module: Record<string, unknown>;
   try {
+    checkCapabilities(definition.manifest);
     const result = definition.setup(api);
     if (!isRecord(result)) throw new Error('Client plugin setup must return an object.');
     module = result;
@@ -683,6 +763,7 @@ async function replaceVersion(
   let candidate: LoadedPlugin | undefined;
   let stopped = false;
   try {
+    checkCapabilities(next.manifest);
     if (existing.on) {
       const { api, disposers } = createPluginApi(id, next.manifest);
       let module: Record<string, unknown>;

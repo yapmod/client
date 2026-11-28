@@ -113,7 +113,7 @@ function snapshot(value: unknown, id: string): LoadedMessage | undefined {
   });
 }
 
-export function createMessages(scope: PluginScope): PluginMessages {
+export function createMessages(scope: PluginScope): Pick<PluginMessages, 'getLoaded'> {
   let active = true;
   scope.onDispose(() => {
     active = false;

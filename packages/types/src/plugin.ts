@@ -22,6 +22,18 @@ import type {
   PanelProps,
   SwitchProps,
   InputProps,
+  SwitchRowProps,
+  FormFieldProps,
+  ItemRowProps,
+  ColorSwatchProps,
+  CopyButtonProps,
+  DisclosureProps,
+  ArtworkPreviewProps,
+  SelectionGridProps,
+  ImageUploadFieldProps,
+  TooltipProps,
+  LocalBadgeChipProps,
+  LinkPreviewCardProps,
   SliderProps,
   TextareaProps,
   SelectOption,
@@ -49,6 +61,18 @@ export type {
   PanelProps,
   SwitchProps,
   InputProps,
+  SwitchRowProps,
+  FormFieldProps,
+  ItemRowProps,
+  ColorSwatchProps,
+  CopyButtonProps,
+  DisclosureProps,
+  ArtworkPreviewProps,
+  SelectionGridProps,
+  ImageUploadFieldProps,
+  TooltipProps,
+  LocalBadgeChipProps,
+  LinkPreviewCardProps,
   SliderProps,
   TextareaProps,
   SelectOption,
@@ -71,7 +95,18 @@ export type {
 export type PluginFunction = (...args: unknown[]) => unknown;
 
 /** The user-facing metadata every installed plugin carries. */
+export type PluginCapability =
+  | 'assets'
+  | 'decorations'
+  | 'linkPreviews'
+  | 'members'
+  | 'profiles'
+  | 'prompts'
+  | 'roleMenus'
+  | 'scopedRecords'
+  | 'sharedControls';
 export interface PluginManifest {
+  requiredCapabilities?: readonly string[];
   name: string;
   author: string;
   description: string;
@@ -84,6 +119,8 @@ export type ToastKind = 'success' | 'error';
 
 /** Options accepted by `ui.openModal`. */
 export interface PluginModalOptions {
+  owner?: { readonly signal: AbortSignal };
+  returnFocus?: () => void;
   title: string;
   description?: string;
   wide?: boolean;
@@ -131,6 +168,113 @@ export interface PluginUiExtensions {
 }
 
 /** Shared UI helpers; plugin-owned locations are in PluginUiExtensions. */
+export type PromptKind =
+  | 'install'
+  | 'push'
+  | 'offers'
+  | 'return'
+  | 'tips'
+  | 'onboarding'
+  | 'shards';
+export interface ImageImportOptions {
+  accept: readonly ('image/png' | 'image/jpeg' | 'image/webp')[];
+  format: 'image/png' | 'image/webp';
+  maxEdge: number;
+  maxOutputBytes: number;
+  signal?: AbortSignal;
+}
+export interface ArtLibrary<T> {
+  items(): readonly T[];
+  update(change: (current: readonly T[]) => readonly T[]): Promise<void>;
+}
+export interface PluginAssets {
+  openLibrary<T extends { id: string }>(options: {
+    key: string;
+    imageField: keyof T & string;
+    validate(value: unknown): value is T;
+  }): Promise<ArtLibrary<T>>;
+  importImage(file: File, options: ImageImportOptions): Promise<string>;
+  save(data: string): Promise<string>;
+  read(id: string): Promise<string | undefined>;
+  remove(id: string): Promise<void>;
+}
+export interface DecorationSource {
+  id: string;
+  label: string;
+  items(): readonly { id: string; name: string; image: string }[];
+  applied(accountId: string): string | undefined;
+  apply(accountId: string, id: string | null): void;
+  import(file: File): Promise<string>;
+  remove(id: string): void | Promise<void>;
+}
+export type ProfileSurface = 'full' | 'popover' | 'editor-preview';
+export interface ProfileAppearance {
+  artwork: readonly {
+    kind: string;
+    label?: string;
+    src?: string;
+    srcset?: string;
+    renderPreview?: () => JSX.Element;
+  }[];
+  roles: readonly { name: string; iconSrc?: string; iconText?: string; color?: string }[];
+}
+export interface ProfileActionContext {
+  readonly signal: AbortSignal;
+  readonly surface: ProfileSurface;
+  readonly viewerId?: string;
+  readonly subjectId?: string;
+  readonly appearance: ProfileAppearance;
+  restoreFocus(): void;
+  openDecorationPicker?: () => boolean;
+}
+export interface ProfileAction {
+  id: string;
+  label: string;
+  surfaces: readonly ProfileSurface[];
+  onSelect(context: ProfileActionContext): void;
+}
+export interface LocalProfileBadge {
+  id: string;
+  name: string;
+  description?: string;
+  color: string;
+  icon: string;
+  png?: string;
+}
+export interface MemberContext {
+  readonly userId: string;
+  readonly accountId: string;
+  readonly serverId: string;
+  readonly signal: AbortSignal;
+}
+export interface MemberAnnotation {
+  id: string;
+  render(member: MemberContext): JSX.Element;
+}
+export interface RecordScope {
+  readonly signal: AbortSignal;
+  readonly accountId?: string;
+  readonly serverId?: string;
+}
+export interface ScopedRecords<T> {
+  get(id: string): T | undefined;
+  update(id: string, change: (current: T | undefined) => T | undefined): void;
+}
+export interface RolePermission {
+  readonly key: string;
+  readonly label: string;
+  readonly group: string;
+  readonly granted: boolean;
+}
+export interface RoleMenuContext {
+  readonly signal: AbortSignal;
+  readonly roleId: string;
+  readonly serverId: string;
+  readonly name: string;
+  readonly color?: string;
+  readonly permissions: readonly RolePermission[];
+  restoreFocus(): void;
+}
 export interface PluginUi {
   /**
    * Registers SVG data under a name local to this plugin setup. Duplicate names throw.
@@ -162,6 +306,18 @@ export interface PluginUi {
   Icon: Component<IconProps>;
   /** A toggle switch matching Yapin's `.switch` style. */
   Switch: Component<SwitchProps>;
+  SwitchRow: Component<SwitchRowProps>;
+  FormField: Component<FormFieldProps>;
+  ItemRow: Component<ItemRowProps>;
+  ColorSwatch: Component<ColorSwatchProps>;
+  CopyButton: Component<CopyButtonProps>;
+  Disclosure: Component<DisclosureProps>;
+  ArtworkPreview: Component<ArtworkPreviewProps>;
+  SelectionGrid: Component<SelectionGridProps>;
+  ImageUploadField: Component<ImageUploadFieldProps>;
+  Tooltip: Component<TooltipProps>;
+  LocalBadgeChip: Component<LocalBadgeChipProps>;
+  LinkPreviewCard: Component<LinkPreviewCardProps>;
   Slider: Component<SliderProps>;
   /** A single-line text field matching Yapin's `.input` style. */
   Input: Component<InputProps>;
@@ -220,7 +376,23 @@ export type LoadedMessageResult =
   | { readonly status: 'not-loaded' }
   | { readonly status: 'unavailable' };
 
+export interface EmbedPreview {
+  title?: string;
+  description?: string;
+  image?: string;
+  snapshot?: boolean;
+}
+export interface LinkPreviewProvider {
+  id: string;
+  match?(url: URL): boolean;
+  describe(url: URL): { site: string; title: string; accent?: string; image?: string };
+  enrich?(url: URL, signal: AbortSignal): Promise<EmbedPreview>;
+  /** Read reactive preferences that invalidate previously rendered previews. */
+  preferences?(): unknown;
+  externalSnapshots?: { provider: string; enabled(): boolean };
+}
 export interface PluginMessages {
+  registerLinkPreview(provider: LinkPreviewProvider): () => void;
   /** Reads the host cache only. A cache miss does not mean deleted or nonexistent.
    * Unavailable means discovery, host access or record validation failed.
    * Invalid IDs and calls after plugin disposal reject.
@@ -244,6 +416,7 @@ export interface MessageMenuAction {
 }
 
 export interface ContextMenuTargets {
+  role: RoleMenuContext;
   message: MessageMenuContext;
   channel: ChannelMenuContext;
   /** Member-list context menus only. */
@@ -414,6 +587,7 @@ export interface PluginNavigation {
 export interface YapmodPluginApi {
   /** API contract version. Plugins can check this before using v1 features. */
   readonly apiVersion: 1;
+  readonly capabilities: readonly PluginCapability[];
   /** Stable id of this plugin, also used as its storage key. */
   readonly id: string;
   /** Metadata from `plugin.json` or the local plugin form. */
@@ -442,6 +616,32 @@ export interface YapmodPluginApi {
   readonly calls: PluginCalls;
   /** Detached reads of messages already loaded by Yapin; never fetches history. */
   readonly messages: PluginMessages;
+  readonly profiles: {
+    registerAction(action: ProfileAction): () => void;
+    registerLocalBadges(badges: () => readonly LocalProfileBadge[]): () => void;
+  };
+  readonly records: {
+    open<T>(
+      member: RecordScope,
+      options: {
+        name: string;
+        version: number;
+        decode(value: unknown): T;
+        migrate?(value: unknown, version: number): unknown;
+        legacyKey?: string;
+      },
+    ): ScopedRecords<T>;
+  };
+  readonly members: {
+    registerAction(action: LocationAction<MemberContext>): () => void;
+    registerAnnotation(annotation: MemberAnnotation): () => void;
+  };
+  readonly appearance: { registerDecorationSource(source: DecorationSource): () => void };
+  readonly assets: PluginAssets;
+  readonly embeds: {
+    getPreview(url: string, options: { signal: AbortSignal }): Promise<EmbedPreview>;
+  };
+  readonly prompts: { registerPolicy(kinds: () => readonly PromptKind[]): () => void };
   readonly context: PluginContext;
   readonly navigation: PluginNavigation;
   /** Toasts, modals, stylesheets and Solid components. */

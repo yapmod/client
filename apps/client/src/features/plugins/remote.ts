@@ -1,4 +1,4 @@
-import { normalizeManifest, normalizeRemoteSource } from './manifest';
+import { checkCapabilities, normalizeManifest, normalizeRemoteSource } from './manifest';
 import type { PluginManifest } from './types';
 
 export interface RemotePluginData {
@@ -51,9 +51,11 @@ export async function fetchRemotePlugin(rawSource: string): Promise<RemotePlugin
 
   if (!js.trim()) throw new Error('plugin.js is empty.');
 
+  const manifest = normalizeManifest(manifestJson);
+  checkCapabilities(manifest);
   return {
     src,
-    manifest: normalizeManifest(manifestJson),
+    manifest,
     js,
   };
 }
